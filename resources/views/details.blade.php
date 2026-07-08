@@ -20,7 +20,14 @@
             
             <!-- Left: Product Image -->
             <div class="bg-[#F2F2F2] flex items-center justify-center p-8 aspect-square relative overflow-hidden rounded-2xl">
-                <img src="{{ asset($product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-contain mix-blend-multiply drop-shadow-xl hover:scale-105 transition-transform duration-500">
+                @if($product->image_url)
+                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-contain mix-blend-multiply drop-shadow-xl hover:scale-105 transition-transform duration-500">
+                @else
+                    <div class="text-gray-300 flex flex-col items-center">
+                        <i class="ph ph-coffee text-8xl mb-4"></i>
+                        <p class="text-lg font-bold text-gray-400">No Image</p>
+                    </div>
+                @endif
             </div>
 
             <!-- Right: Product Info -->
@@ -100,35 +107,55 @@
                                         message: data.message
                                     }
                                 }));
+                            } else if (data.error) {
+                                window.dispatchEvent(new CustomEvent('toast', {
+                                    detail: {
+                                        message: data.error,
+                                        type: 'error'
+                                    }
+                                }));
                             }
                         });
                     }
                 }" class="mb-8 border-t border-gray-100 pt-6">
-                    <form action="{{ route('cart.add') }}" method="POST" @submit.prevent="submitCart" class="flex items-center gap-4">
+                    @if($product->stock > 0)
+                    <form action="{{ route('cart.add') }}" method="POST" class="flex gap-4 mb-10" @submit.prevent="submitCart">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <!-- Quantity -->
-                        <div class="flex items-center border border-gray-200 rounded-full bg-white h-12 p-1 w-32">
-                            <button type="button" @click="quantity = Math.max(1, quantity - 1)" class="w-10 h-full flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white rounded-full transition bg-gray-50 cursor-pointer">
-                                <i class="ph ph-minus"></i>
-                            </button>
-                            <input type="text" name="quantity" x-model="quantity" class="w-10 h-full text-center font-medium text-gray-900 bg-transparent border-none focus:outline-none focus:ring-0" readonly>
-                            <button type="button" @click="quantity++" class="w-10 h-full flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white rounded-full transition bg-gray-50 cursor-pointer">
-                                <i class="ph ph-plus"></i>
-                            </button>
+                        
+                        <!-- Quantity Selector -->
+                        <div class="flex items-center border border-gray-300 rounded-xl bg-white" x-data="{ 
+                            qty: 1, 
+                            max: {{ $product->stock }},
+                            decrease() { if(this.qty > 1) this.qty--; }, 
+                            increase() { if(this.qty < this.max) this.qty++; } 
+                        }">
+                            <button type="button" @click="decrease" class="w-12 h-12 flex items-center justify-center text-gray-500 hover:text-[#C60632] transition"><i class="ph ph-minus text-xl"></i></button>
+                            <input type="number" name="quantity" x-model="qty" class="w-12 h-12 text-center text-lg font-bold text-gray-900 border-none outline-none p-0 focus:ring-0" readonly>
+                            <button type="button" @click="increase" class="w-12 h-12 flex items-center justify-center text-gray-500 hover:text-[#C60632] transition"><i class="ph ph-plus text-xl"></i></button>
                         </div>
-
-                        <!-- Add to Cart Button -->
-                        <button type="submit" class="flex-1 h-12 bg-primary hover:bg-red-700 transition text-white rounded-full flex items-center justify-center font-semibold gap-2 shadow-lg shadow-red-200 cursor-pointer">
-                            Add to Cart <i class="ph ph-shopping-bag"></i>
+                        
+                        <button type="submit" class="flex-grow bg-[#C60632] hover:bg-red-800 transition text-white rounded-xl font-extrabold text-[15px] flex items-center justify-center gap-2 shadow-sm">
+                            <i class="ph ph-shopping-bag text-xl"></i>
+                            ADD TO CART
                         </button>
                     </form>
-                </div>
+                @else
+                    <div class="flex gap-4 mb-10">
+                        <button type="button" disabled class="flex-grow bg-gray-300 text-gray-500 rounded-xl font-extrabold text-[15px] flex items-center justify-center gap-2 py-3.5 cursor-not-allowed">
+                            <i class="ph ph-prohibit text-xl"></i>
+                            OUT OF STOCK
+                        </button>
+                    </div>
+                @endif
 
                 <!-- Meta -->
                 <div class="flex flex-col gap-2 text-sm">
                     <p><span class="font-medium text-gray-900">Category:</span> <span class="text-gray-500">{{ $product->category ? $product->category->name : 'Uncategorized' }}</span></p>
-                    <p><span class="font-medium text-gray-900">Tag:</span> <span class="text-gray-500">Coffee, Drink</span></p>
+                    @php
+                        $tagsList = is_string($product->tags) ? json_decode($product->tags, true) : ($product->tags ?? []);
+                    @endphp
+                    <p><span class="font-medium text-gray-900">Tag:</span> <span class="text-gray-500">{{ !empty($tagsList) ? implode(', ', $tagsList) : '-' }}</span></p>
                 </div>
 
             </div>
@@ -147,7 +174,7 @@
                         price="Rp{{ number_format($related->price, 0, ',', '.') }}" 
                         oldPrice="{{ $related->old_price ? 'Rp'.number_format($related->old_price, 0, ',', '.') : null }}" 
                         discount="{{ $related->discount_label }}" 
-                        image="{{ asset($related->image) }}"
+                        image="{{ $related->image_url }}"
                         rating="{{ $related->rating }}"
                     />
                 </div>

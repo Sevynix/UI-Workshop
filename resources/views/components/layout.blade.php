@@ -26,15 +26,18 @@
           x-data="{ 
               toastVisible: false, 
               toastMessage: '', 
+              toastType: 'success',
               cartCount: {{ array_sum(array_column(session('cart', []), 'quantity')) }},
               cartTotal: '{{ number_format(array_reduce(session('cart', []), function($carry, $item) { return $carry + ($item['price'] * $item['quantity']); }, 0), 0, ',', '.') }}',
-              showToast(message) {
+              showToast(message, type = 'success') {
                   this.toastMessage = message;
+                  this.toastType = type;
                   this.toastVisible = true;
                   setTimeout(() => { this.toastVisible = false; }, 3000);
               }
           }"
-          @cart-updated.window="cartCount = $event.detail.count; cartTotal = $event.detail.total; showToast($event.detail.message)">
+          @cart-updated.window="cartCount = $event.detail.count; cartTotal = $event.detail.total; showToast($event.detail.message, 'success')"
+          @toast.window="showToast($event.detail.message, $event.detail.type)">
         
         <x-header />
 
@@ -44,34 +47,21 @@
 
         <x-footer />
 
-        <!-- Global AJAX Modal Notification -->
+        <!-- Global AJAX Notification -->
         <div x-show="toastVisible" 
-             style="display: none; z-index: 9999;"
-             class="fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+             style="display: none; position: fixed; top: 2rem; left: 50%; transform: translateX(-50%); z-index: 9999; width: 100%; max-width: 600px;"
              x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
+             x-transition:enter-start="opacity-0 -translate-y-4"
+             x-transition:enter-end="opacity-100 translate-y-0"
              x-transition:leave="transition ease-in duration-200"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0">
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-4">
              
-            <div class="bg-white rounded-2xl shadow-2xl p-8 flex flex-col items-center gap-4 max-w-sm w-full mx-4 transform transition-all"
-                 @click.away="toastVisible = false"
-                 x-transition:enter="transition ease-out duration-300 delay-100"
-                 x-transition:enter-start="opacity-0 scale-75"
-                 x-transition:enter-end="opacity-100 scale-100"
-                 x-transition:leave="transition ease-in duration-200"
-                 x-transition:leave-start="opacity-100 scale-100"
-                 x-transition:leave-end="opacity-0 scale-75">
-                 
-                <div class="bg-[#00B207] rounded-full flex items-center justify-center shadow-lg shadow-green-200 mb-2" style="width: 64px; height: 64px; flex-shrink: 0;">
-                    <i class="ph-bold ph-check text-white text-3xl"></i>
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 text-center">Success!</h3>
-                <p class="font-medium text-gray-500 text-center" x-text="toastMessage"></p>
-                <button @click="toastVisible = false" class="mt-4 w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-full transition cursor-pointer">
-                    Continue Shopping
-                </button>
+            <div :class="toastType === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-[#C60632]'"
+                 class="border px-6 py-4 rounded-xl shadow-md mx-4">
+                <ul class="list-disc list-inside font-semibold text-[14px]">
+                    <li x-text="toastMessage"></li>
+                </ul>
             </div>
         </div>
 

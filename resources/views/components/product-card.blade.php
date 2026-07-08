@@ -5,7 +5,8 @@
     'oldPrice' => null,
     'discount' => null,
     'image' => null,
-    'rating' => 5
+    'rating' => 5,
+    'stock' => 100
 ])
 
 <div class="group bg-white hover:shadow-lg transition flex flex-col relative h-full">
@@ -50,34 +51,47 @@
                 @endfor
             </div>
             
-            <form action="{{ route('cart.add') }}" method="POST" class="relative z-10" x-data="{
-                submitCart(e) {
-                    fetch(e.target.action, {
-                        method: 'POST',
-                        body: new FormData(e.target),
-                        headers: { 'Accept': 'application/json' }
-                    })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.success) {
-                            window.dispatchEvent(new CustomEvent('cart-updated', {
-                                detail: {
-                                    count: data.cartCount,
-                                    total: data.cartTotal,
-                                    message: data.message
-                                }
-                            }));
-                        }
-                    });
-                }
-            }" @submit.prevent="submitCart">
-                @csrf
-                <input type="hidden" name="product_id" value="{{ $id }}">
-                <input type="hidden" name="quantity" value="1">
-                <button type="submit" class="w-10 h-10 rounded-full flex items-center justify-center transition bg-gray-100 text-gray-600 hover:bg-primary hover:text-white cursor-pointer">
-                    <i class="ph ph-shopping-bag text-lg"></i>
-                </button>
-            </form>
+            @if($stock > 0)
+                <form action="{{ route('cart.add') }}" method="POST" class="relative z-10" x-data="{
+                    submitCart(e) {
+                        fetch(e.target.action, {
+                            method: 'POST',
+                            body: new FormData(e.target),
+                            headers: { 'Accept': 'application/json' }
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.success) {
+                                window.dispatchEvent(new CustomEvent('cart-updated', {
+                                    detail: {
+                                        count: data.cartCount,
+                                        total: data.cartTotal,
+                                        message: data.message
+                                    }
+                                }));
+                            } else if (data.error) {
+                                window.dispatchEvent(new CustomEvent('toast', {
+                                    detail: {
+                                        message: data.error,
+                                        type: 'error'
+                                    }
+                                }));
+                            }
+                        });
+                    }
+                }" @submit.prevent="submitCart">
+                    @csrf
+                    <input type="hidden" name="product_id" value="{{ $id }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="w-10 h-10 rounded-full flex items-center justify-center transition bg-gray-100 text-gray-600 hover:bg-primary hover:text-white cursor-pointer">
+                        <i class="ph ph-shopping-bag text-lg"></i>
+                    </button>
+                </form>
+            @else
+                <div class="relative z-10 px-3 py-1 bg-gray-100 text-gray-500 text-xs font-bold rounded flex items-center justify-center">
+                    Out of Stock
+                </div>
+            @endif
         </div>
     </div>
 </div>

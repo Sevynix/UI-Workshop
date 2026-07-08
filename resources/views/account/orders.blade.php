@@ -13,7 +13,6 @@
                         <th class="py-4 px-6 font-semibold">Order ID</th>
                         <th class="py-4 px-6 font-semibold">Date</th>
                         <th class="py-4 px-6 font-semibold">Total</th>
-                        <th class="py-4 px-6 font-semibold">Status</th>
                         <th class="py-4 px-6 font-semibold"></th>
                     </tr>
                 </thead>
@@ -25,9 +24,6 @@
                         <td class="py-4 px-6 text-gray-900 font-medium">
                             Rp{{ number_format($order->total, 0, ',', '.') }} 
                             <span class="text-gray-400 font-normal">({{ $order->items->sum('quantity') ?? 0 }} Products)</span>
-                        </td>
-                        <td class="py-4 px-6">
-                            <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-semibold">{{ ucfirst($order->status) }}</span>
                         </td>
                         <td class="py-4 px-6 text-right">
                             <a href="{{ route('account.order_detail', $order->id) }}" class="text-primary font-medium hover:underline transition">View Details</a>

@@ -20,8 +20,9 @@
                     price="Rp{{ number_format($product->price, 0, ',', '.') }}" 
                     oldPrice="{{ $product->old_price ? 'Rp'.number_format($product->old_price, 0, ',', '.') : null }}" 
                     discount="{{ $product->discount_label }}" 
-                    image="{{ asset($product->image) }}" 
+                    image="{{ $product->image_url }}" 
                     rating="{{ $product->rating }}" 
+                    stock="{{ $product->stock }}"
                 />
             </div>
         @empty

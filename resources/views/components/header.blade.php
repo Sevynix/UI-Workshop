@@ -37,7 +37,7 @@
                 <div class="px-4 text-gray-400">
                     <i class="ph ph-magnifying-glass text-lg"></i>
                 </div>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search" class="flex-grow py-2.5 px-2 outline-none text-sm text-gray-700 w-full" />
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search" required class="flex-grow py-2.5 px-2 outline-none text-sm text-gray-700 w-full" />
                 <button type="submit" class="bg-primary hover:bg-secondary transition text-white px-8 py-2.5 text-sm font-medium">
                     Search
                 </button>
@@ -67,13 +67,13 @@
         <div class="container mx-auto px-4 lg:px-8 max-w-7xl">
             <ul class="flex items-center justify-center space-x-10 py-3 text-sm font-medium">
                 <li>
-                    <a href="{{ route('home') }}" class="flex items-center gap-1 hover:text-gray-300 transition">
-                        Home <i class="ph ph-caret-down text-xs"></i>
+                    <a href="{{ route('home') }}" class="hover:text-gray-300 transition">
+                        Home
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('menu') ?? '#' }}" class="flex items-center gap-1 hover:text-gray-300 transition">
-                        Menu <i class="ph ph-caret-down text-xs"></i>
+                    <a href="{{ route('menu') ?? '#' }}" class="hover:text-gray-300 transition">
+                        Menu
                     </a>
                 </li>
                 <li>

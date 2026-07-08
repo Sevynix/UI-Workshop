@@ -59,7 +59,7 @@
                         <div class="flex justify-between items-center">
                             <div class="flex items-center gap-3">
                                 <div class="w-12 h-12 bg-[#F2F2F2] rounded flex items-center justify-center p-1 flex-shrink-0">
-                                    <img src="{{ asset($item['image']) }}" class="max-h-full mix-blend-multiply">
+                                    <img src="{{ \Illuminate\Support\Str::startsWith($item['image'], 'images/') ? asset($item['image']) : asset('images/product/' . $item['image']) }}" class="max-h-full mix-blend-multiply">
                                 </div>
                                 <span class="text-gray-700 text-sm font-medium">{{ $item['name'] }} <span class="text-gray-500">x{{ $item['quantity'] }}</span></span>
                             </div>

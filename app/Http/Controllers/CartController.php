@@ -12,6 +12,23 @@ class CartController extends Controller
     {
         $cart = session()->get('cart', []);
         
+        // Remove items that have been deleted from database
+        $validCart = [];
+        $changed = false;
+        foreach ($cart as $key => $item) {
+            if (Product::where('id', $item['id'])->exists()) {
+                $validCart[$key] = $item;
+            } else {
+                $changed = true;
+            }
+        }
+
+        if ($changed) {
+            session()->put('cart', $validCart);
+            $cart = $validCart;
+            session()->flash('error', 'Some items in your cart are no longer available and have been removed.');
+        }
+        
         $subtotal = 0;
         foreach ($cart as $item) {
             $subtotal += $item['price'] * $item['quantity'];
@@ -45,6 +62,18 @@ class CartController extends Controller
 
         $product = Product::findOrFail($request->product_id);
         $cart = session()->get('cart', []);
+
+        $currentQty = isset($cart[$product->id]) ? $cart[$product->id]['quantity'] : 0;
+        $requestedQty = $request->quantity;
+
+        if (($currentQty + $requestedQty) > $product->stock) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'error' => 'Cannot add to cart. Only ' . $product->stock . ' items available in stock.'
+                ]);
+            }
+            return redirect()->back()->with('error', 'Cannot add to cart. Only ' . $product->stock . ' items available in stock.');
+        }
 
         // If product already exists in cart, update quantity
         if(isset($cart[$product->id])) {
@@ -88,6 +117,11 @@ class CartController extends Controller
         ]);
 
         $cart = session()->get('cart');
+        $product = Product::findOrFail($request->product_id);
+
+        if ($request->quantity > $product->stock) {
+            return redirect()->back()->with('error', 'Cannot update cart. Only ' . $product->stock . ' items available in stock.');
+        }
 
         if(isset($cart[$request->product_id])) {
             $cart[$request->product_id]['quantity'] = $request->quantity;

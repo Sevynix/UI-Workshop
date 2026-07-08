@@ -13,50 +13,9 @@
     </div>
 
     <!-- Sale of the Month Banner -->
-    <section class="container mx-auto px-4 lg:px-8 max-w-7xl mt-10 mb-8">
-        <div class="rounded-2xl overflow-hidden relative cursor-pointer h-auto md:h-64 flex items-center bg-gray-900">
-            <!-- Using a generic background image since the specific banner might not be isolated, but we will style it to match the design -->
-            <div class="absolute inset-0 bg-cover bg-center opacity-60" style="background-image: url('{{ asset('images/random/Premium-Coffee-Beans.webp') }}')"></div>
-            
-            <div class="relative z-10 flex flex-col md:flex-row items-center justify-between w-full p-8 lg:p-12">
-                <div class="text-white mb-6 md:mb-0">
-                    <p class="text-xs uppercase tracking-widest font-semibold mb-2 text-gray-300">Best Deals</p>
-                    <h2 class="text-4xl font-black mb-6">Sale of the Month</h2>
-                    
-                    <!-- Countdown -->
-                    <div class="flex gap-4 items-center">
-                        <div class="text-center">
-                            <div class="text-2xl font-bold text-primary">00</div>
-                            <div class="text-[10px] text-gray-300 uppercase tracking-wide">Days</div>
-                        </div>
-                        <div class="text-primary font-bold text-xl mb-4">:</div>
-                        <div class="text-center">
-                            <div class="text-2xl font-bold text-primary">02</div>
-                            <div class="text-[10px] text-gray-300 uppercase tracking-wide">Hours</div>
-                        </div>
-                        <div class="text-primary font-bold text-xl mb-4">:</div>
-                        <div class="text-center">
-                            <div class="text-2xl font-bold text-primary">18</div>
-                            <div class="text-[10px] text-gray-300 uppercase tracking-wide">Mins</div>
-                        </div>
-                        <div class="text-primary font-bold text-xl mb-4">:</div>
-                        <div class="text-center">
-                            <div class="text-2xl font-bold text-primary">46</div>
-                            <div class="text-[10px] text-gray-300 uppercase tracking-wide">Secs</div>
-                        </div>
-                    </div>
-                    
-                    <button class="mt-6 bg-[#00B207] hover:bg-green-600 transition text-white px-6 py-2.5 rounded-full font-medium flex items-center gap-2 text-sm">
-                        Shop Now <i class="ph ph-arrow-right"></i>
-                    </button>
-                </div>
-                
-                <!-- Circular Discount Badge -->
-                <div class="hidden md:flex w-24 h-24 bg-yellow-500 rounded-full items-center justify-center text-white font-black flex-col transform rotate-12 shadow-lg z-20 absolute right-12 md:right-32 top-12">
-                    <span class="text-2xl leading-none">56%</span>
-                    <span class="text-sm leading-none">OFF</span>
-                </div>
-            </div>
+    <section class="container mx-auto px-4 lg:px-8 max-w-7xl mt-10 mb-8 text-center">
+        <div class="inline-block rounded-2xl overflow-hidden shadow-sm max-w-full">
+            <img src="{{ asset('images/banner/14.png') }}" alt="Sale of the Month" class="max-w-full h-auto">
         </div>
     </section>
 

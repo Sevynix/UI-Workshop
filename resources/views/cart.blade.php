@@ -46,7 +46,7 @@
                         <!-- Product -->
                         <div class="col-span-6 flex items-center gap-4">
                             <div class="w-20 h-20 bg-[#F2F2F2] flex-shrink-0 flex items-center justify-center p-2 rounded">
-                                <img src="{{ asset($item['image']) }}" alt="{{ $item['name'] }}" class="max-w-full max-h-full object-contain mix-blend-multiply">
+                                <img src="{{ \Illuminate\Support\Str::startsWith($item['image'], 'images/') ? asset($item['image']) : asset('images/product/' . $item['image']) }}" alt="{{ $item['name'] }}" class="max-w-full max-h-full object-contain mix-blend-multiply">
                             </div>
                             <span class="font-medium text-gray-900">{{ $item['name'] }}</span>
                         </div>
