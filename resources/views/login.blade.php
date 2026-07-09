@@ -23,6 +23,12 @@
             <form action="{{ route('login.post') }}" method="POST" class="flex flex-col gap-5">
                 @csrf
                 
+                @if(session('status'))
+                    <div class="bg-green-50 text-green-600 text-sm p-4 rounded-md border border-green-200 font-medium">
+                        {{ session('status') }}
+                    </div>
+                @endif
+                
                 @if($errors->any())
                     <div class="bg-red-50 text-red-500 text-sm p-3 rounded-md border border-red-100">
                         {{ $errors->first() }}
@@ -52,7 +58,7 @@
                         </div>
                         <span>Remember me</span>
                     </label>
-                    <a href="#" class="text-gray-500 hover:text-primary transition">Forget Password</a>
+                    <a href="{{ route('password.request') }}" class="text-gray-500 hover:text-primary transition">Forget Password</a>
                 </div>
                 
                 <!-- Submit Button -->

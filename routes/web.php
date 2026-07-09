@@ -8,6 +8,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\PasswordResetController;
 
 Route::get('/', [ProductController::class, 'home'])->name('home');
 Route::get('/menu', [ProductController::class, 'menu'])->name('menu');
@@ -63,6 +64,10 @@ Route::get('/login', function () {
 Route::get('/register', function () {
     return view('register');
 })->name('register');
+
+// Password Reset Routes
+Route::get('/forgot-password', [PasswordResetController::class, 'showResetForm'])->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [PasswordResetController::class, 'resetDirectly'])->middleware('guest')->name('password.update');
 
 // Admin Routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
