@@ -38,10 +38,23 @@ class CheckoutController extends Controller
             $subtotal += $item['price'] * $item['quantity'];
         }
         
-        $tax = $subtotal * 0.11; // 11% PPN
-        $total = $subtotal + $tax;
+        $discount = 0;
+        $coupon = session()->get('coupon');
+        if ($coupon) {
+            if ($coupon['type'] == 'percent') {
+                $discount = $subtotal * ($coupon['value'] / 100);
+            } else {
+                $discount = $coupon['value'];
+            }
+            if ($discount > $subtotal) {
+                $discount = $subtotal;
+            }
+        }
         
-        return view('checkout', compact('cart', 'subtotal', 'tax', 'total'));
+        $tax = ($subtotal - $discount) * 0.11; // 11% PPN on discounted amount
+        $total = ($subtotal - $discount) + $tax;
+        
+        return view('checkout', compact('cart', 'subtotal', 'discount', 'tax', 'total'));
     }
 
     public function process(Request $request)
@@ -79,8 +92,22 @@ class CheckoutController extends Controller
         foreach ($cart as $item) {
             $subtotal += $item['price'] * $item['quantity'];
         }
-        $tax = $subtotal * 0.11;
-        $total = $subtotal + $tax;
+
+        $discount = 0;
+        $coupon = session()->get('coupon');
+        if ($coupon) {
+            if ($coupon['type'] == 'percent') {
+                $discount = $subtotal * ($coupon['value'] / 100);
+            } else {
+                $discount = $coupon['value'];
+            }
+            if ($discount > $subtotal) {
+                $discount = $subtotal;
+            }
+        }
+
+        $tax = ($subtotal - $discount) * 0.11;
+        $total = ($subtotal - $discount) + $tax;
 
         DB::beginTransaction();
 
@@ -93,7 +120,8 @@ class CheckoutController extends Controller
             $order->phone = $request->phone;
             $order->notes = $request->notes;
             $order->payment_method = $request->payment_method;
-            $order->subtotal = $subtotal;
+            // Optionally we can store discounted subtotal or handle missing discount column
+            $order->subtotal = $subtotal; // Saving original subtotal
             $order->tax = $tax;
             $order->total = $total;
             $order->save();

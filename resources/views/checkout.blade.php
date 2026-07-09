@@ -73,6 +73,21 @@
                         <span class="text-gray-600 text-sm">Subtotal:</span>
                         <span class="font-medium text-gray-900 text-sm">Rp{{ number_format($subtotal, 0, ',', '.') }}</span>
                     </div>
+
+                    @if(isset($discount) && $discount > 0)
+                        <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-medium text-gray-900">Discount</span>
+                                @if(session('coupon'))
+                                    <span class="text-sm font-bold" style="color: #00B207;">
+                                        {{ session('coupon')['type'] == 'percent' ? floatval(session('coupon')['value']) . '%' : session('coupon')['code'] }}
+                                    </span>
+                                @endif
+                            </div>
+                            <span class="font-black text-lg" style="color: #00B207;">-Rp{{ number_format($discount, 0, ',', '.') }}</span>
+                        </div>
+                    @endif
+
                     <div class="flex items-center justify-between py-3 border-b border-gray-100">
                         <span class="text-gray-600 text-sm">Shipping:</span>
                         <span class="font-medium text-gray-900 text-sm">Free</span>
